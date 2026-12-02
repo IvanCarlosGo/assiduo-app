@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ecrã de abertura (Android ≤ 11): símbolo Assídua sobre Azul Atlântico.
+     O Android 12+ usa values-v31/styles.xml. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@color/marca_azul" />
+    <item>
+        <bitmap
+            android:gravity="center"
+            android:src="@drawable/abertura" />
+    </item>
+</layer-list>
