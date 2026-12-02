@@ -26,14 +26,23 @@ class AberturaPage extends StatefulWidget {
 
 class _AberturaPageState extends State<AberturaPage>
     with SingleTickerProviderStateMixin {
-  late final _anim = AnimationController(vsync: this, duration: AberturaPage.duracao);
+  late final _anim = AnimationController(
+    vsync: this,
+    duration: AberturaPage.duracao,
+  );
 
   late final _subida = CurvedAnimation(
-      parent: _anim, curve: const Interval(0.1, 0.5, curve: Curves.easeOutCubic));
+    parent: _anim,
+    curve: const Interval(0.1, 0.5, curve: Curves.easeOutCubic),
+  );
   late final _nome = CurvedAnimation(
-      parent: _anim, curve: const Interval(0.3, 0.65, curve: Curves.easeOut));
+    parent: _anim,
+    curve: const Interval(0.3, 0.65, curve: Curves.easeOut),
+  );
   late final _slogan = CurvedAnimation(
-      parent: _anim, curve: const Interval(0.45, 0.8, curve: Curves.easeOut));
+    parent: _anim,
+    curve: const Interval(0.45, 0.8, curve: Curves.easeOut),
+  );
 
   @override
   void initState() {
@@ -44,7 +53,8 @@ class _AberturaPageState extends State<AberturaPage>
   void _seguir() {
     if (!mounted) return;
     Get.offAllNamed(
-        AuthService.to.isLoggedIn ? AppRoutes.inicio : AppRoutes.login);
+      AuthService.to.isLoggedIn ? AppRoutes.inicio : AppRoutes.login,
+    );
   }
 
   @override
@@ -61,36 +71,41 @@ class _AberturaPageState extends State<AberturaPage>
         backgroundColor: Marca.azul,
         body: AnimatedBuilder(
           animation: _anim,
-          builder: (context, _) => Stack(
-            alignment: Alignment.center,
-            children: [
-              // 144 lógicos, como as imagens nativas: o símbolo não "salta"
-              Transform.translate(
-                offset: Offset(0, -56 * _subida.value),
-                child: const SimboloMarca(size: 144),
-              ),
-              Transform.translate(
-                offset: Offset(0, 40 + 12 * (1 - _nome.value)),
-                child: Opacity(
-                  opacity: _nome.value,
-                  child: const NomeMarca(fontSize: 38, color: Colors.white),
+          // Ocupa o ecrã todo: sem isto o Stack encolhe à altura do símbolo e
+          // fica no topo (o body do Scaffold tem altura livre), em vez de ficar
+          // centrado como no ecrã de abertura nativo.
+          builder: (context, _) => SizedBox.expand(
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                // 144 lógicos, como as imagens nativas: o símbolo não "salta"
+                Transform.translate(
+                  offset: Offset(0, -56 * _subida.value),
+                  child: const SimboloMarca(size: 144),
                 ),
-              ),
-              Transform.translate(
-                offset: Offset(0, 84 + 10 * (1 - _slogan.value)),
-                child: Opacity(
-                  opacity: _slogan.value,
-                  child: Text(
-                    Marca.slogan,
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                      color: Colors.white.withValues(alpha: 0.85),
+                Transform.translate(
+                  offset: Offset(0, 40 + 12 * (1 - _nome.value)),
+                  child: Opacity(
+                    opacity: _nome.value,
+                    child: const NomeMarca(fontSize: 38, color: Colors.white),
+                  ),
+                ),
+                Transform.translate(
+                  offset: Offset(0, 84 + 10 * (1 - _slogan.value)),
+                  child: Opacity(
+                    opacity: _slogan.value,
+                    child: Text(
+                      Marca.slogan,
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.white.withValues(alpha: 0.85),
+                      ),
                     ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

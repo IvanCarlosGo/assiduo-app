@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 
 import '../../config/app_colors.dart';
 import '../controllers/attendance_controller.dart';
-import '../data/school_repository.dart';
 import '../models/attendance_status.dart';
 import '../models/lesson.dart';
 import 'app_snackbar.dart';
@@ -25,11 +23,10 @@ abstract final class AttendanceActions {
     _resultado(erro, 'Presença confirmada · ${lesson.teacher.name}', lesson, previous);
   }
 
+  /// Marca a falta logo, sem pedir o motivo (o motivo trata-se no site).
   static Future<void> markAbsent(BuildContext context, Lesson lesson) async {
-    final reason = await _pickReason(context, lesson);
-    if (reason == null) return;
     final previous = _ctrl.snapshot(lesson);
-    final erro = await _ctrl.markAbsent(lesson, reason);
+    final erro = await _ctrl.markAbsent(lesson);
     _resultado(erro, 'Falta registada · ${lesson.teacher.name}', lesson, previous);
   }
 
@@ -100,45 +97,6 @@ abstract final class AttendanceActions {
       case AttendanceStatus.pending:
         reset(lesson);
     }
-  }
-
-  static Future<String?> _pickReason(BuildContext context, Lesson lesson) {
-    return showModalBottomSheet<String>(
-      context: context,
-      isScrollControlled: true,
-      builder: (ctx) => SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _SheetTitle(
-                title: 'Marcar falta',
-                subtitle:
-                    '${lesson.teacher.name} · ${lesson.subject} · ${lesson.className}',
-              ),
-              const SizedBox(height: 8),
-              const Text(
-                'Motivo',
-                style: TextStyle(
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.textSecondary,
-                ),
-              ),
-              const SizedBox(height: 4),
-              for (final reason in Get.find<SchoolRepository>().absenceReasons)
-                _SheetOption(
-                  icon: Icons.event_busy_outlined,
-                  color: AppColors.danger,
-                  label: reason,
-                  onTap: () => Navigator.pop(ctx, reason),
-                ),
-            ],
-          ),
-        ),
-      ),
-    );
   }
 
   static void _showUndo(

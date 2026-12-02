@@ -119,27 +119,57 @@ class _Decided extends StatelessWidget {
         ? '${status.label} · $reason'
         : status.label;
 
+    // Mesma altura e largura do botão "Marcar falta" que ocupava este lugar:
+    // o estado preenche a linha e "Alterar" fica ao lado, do mesmo tamanho.
     return SizedBox(
       height: 46,
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Flexible(
-            child: StatusBadge(
-              label: label,
-              icon: status.icon,
-              background: status.softColor,
-              foreground: status.color,
-              radius: 12,
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-              fontSize: 15,
+          Expanded(
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              decoration: BoxDecoration(
+                color: status.softColor,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: status.color.withValues(alpha: 0.25)),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(status.icon, size: 20, color: status.color),
+                  const SizedBox(width: 8),
+                  Flexible(
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: status.color,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
-          const Spacer(),
-          TextButton.icon(
+          const SizedBox(width: 10),
+          OutlinedButton.icon(
             onPressed: () => AttendanceActions.showActions(context, lesson),
             icon: const Icon(Icons.edit_outlined, size: 18),
             label: const Text('Alterar'),
+            style: OutlinedButton.styleFrom(
+              foregroundColor: AppColors.textPrimary,
+              side: const BorderSide(color: AppColors.textSecondary, width: 0.8),
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+              textStyle:
+                  const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+            ),
           ),
         ],
       ),

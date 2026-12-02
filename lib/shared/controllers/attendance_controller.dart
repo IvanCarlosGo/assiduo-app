@@ -133,7 +133,8 @@ class AttendanceController extends GetxController {
       if (horarioId == null) continue; // falta sem aula do horário: só no site
       final id = SchoolRepository.lessonIdFor(f['data_falta'] as String, horarioId);
       status[id] = AttendanceStatus.absent;
-      motivos[id] = (f['motivo'] as String?) ?? 'Sem motivo indicado';
+      final motivo = f['motivo'] as String?;
+      if (motivo != null) motivos[id] = motivo;
       _faltaIds[id] = f['id'] as int;
     }
 
@@ -164,10 +165,15 @@ class AttendanceController extends GetxController {
     return null;
   }
 
-  Future<String?> markAbsent(Lesson lesson, String reason) async {
+  /// Regista a falta. O motivo é opcional: na app não se pede (só no site).
+  Future<String?> markAbsent(Lesson lesson, [String? reason]) async {
     final antes = snapshot(lesson);
     // Atualização otimista: o ecrã muda logo; se o servidor falhar, repõe-se
-    _reasons[lesson.id] = reason;
+    if (reason == null) {
+      _reasons.remove(lesson.id);
+    } else {
+      _reasons[lesson.id] = reason;
+    }
     _status[lesson.id] = AttendanceStatus.absent;
     _guardarPresencas();
 
@@ -186,7 +192,7 @@ class AttendanceController extends GetxController {
         'professor_id': professorId,
         'horario_id': ?lesson.horarioId,
         'data_falta': _data(lesson.date),
-        'motivo': reason,
+        'motivo': ?reason,
       }) as Map<String, dynamic>;
       _faltaIds[lesson.id] = falta['id'] as int;
       return null;
@@ -218,7 +224,7 @@ class AttendanceController extends GetxController {
       AttendanceStatus.pending => clear(lesson),
       AttendanceStatus.present => markPresent(lesson),
       AttendanceStatus.absent =>
-        markAbsent(lesson, snap.reason ?? 'Sem justificação'),
+        markAbsent(lesson, snap.reason),
     };
   }
 
@@ -252,7 +258,12 @@ class AttendanceController extends GetxController {
         _reasons.remove(lesson.id);
       case AttendanceStatus.absent:
         _status[lesson.id] = AttendanceStatus.absent;
-        _reasons[lesson.id] = snap.reason ?? 'Sem justificação';
+        final reason = snap.reason;
+        if (reason == null) {
+          _reasons.remove(lesson.id);
+        } else {
+          _reasons[lesson.id] = reason;
+        }
     }
     _guardarPresencas();
   }
